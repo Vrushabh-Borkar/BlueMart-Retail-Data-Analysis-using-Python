@@ -70,11 +70,11 @@ BlueMart-Retail-Data-Analysis-using-Python/
 │   ├── bm_stores.csv
 │   └── bm_inventory.csv
 │
-├── notebook/
-│   └── Retail_Analysis.ipynb
+├── Retail_Analysis.ipynb
+│  
 │
-├── dashboard/
-│   └── retail_dashboard.html
+├── retail_dashboard.html
+│  
 │
 ├── images/
 │   └── dashboard_preview.png
