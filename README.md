@@ -443,6 +443,7 @@ plt.legend()
 plt.tight_layout()
 plt.show()
 ```
+![Products with High Sales & Low Profit](Images/high_sales_low_profit.png)
 
 **Result**
 
@@ -471,27 +472,6 @@ An interactive executive dashboard built from these results is in [`dashboard/re
 - Year filter that updates the sales KPIs and monthly trend.
 - Hover tooltips and a Reset Filters button.
 - Works offline in any browser. Download the file and double-click it.
-
-![Dashboard preview](images/dashboard_preview.png)
-
----
-
-## How to Run
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Vrushabh-Borkar/BlueMart-Retail-Data-Analysis-using-Python.git
-   cd BlueMart-Retail-Data-Analysis-using-Python
-   ```
-2. Install the required libraries:
-   ```bash
-   pip install -r requirements.txt
-   ```
-3. Start Jupyter and open `notebook/Retail_Analysis.ipynb`:
-   ```bash
-   jupyter notebook
-   ```
-4. Run all cells from top to bottom. The notebook reads the data from the `data/` folder using paths like `../data/bm_sales.csv`.
 
 ---
 
