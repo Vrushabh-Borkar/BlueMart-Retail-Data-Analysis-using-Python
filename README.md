@@ -330,7 +330,7 @@ plt.ylabel('Total Profit')
 plt.title('City Wise Profit Performance')
 plt.show()
 ```
-![Store wise Sales Performance](images/stores_performance.png)
+![Store wise Sales Performance](Images/stores_performance.png)
 
 **Result**
 - The top 10 stores have very similar sales, from about 1.48M to 1.50M. **Store 41** leads with 1.50M.
@@ -358,7 +358,7 @@ plt.ylabel('Total Sales')
 plt.tight_layout()
 plt.show()
 ```
-![Channel Wise Sales](images/channel_sales.png)
+![Channel Wise Sales](Images/channel_sales.png)
 
 **Result**
 
