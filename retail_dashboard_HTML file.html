@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BlueMart Retail Dashboard</title>
+<meta name="claude:search" content="Executive retail dashboard for BlueMart covering sales, profit, categories, stores, cities, channels and inventory from January 2021 to October 2025. Filter the sales trend by year. Looks like a Power BI or Tableau style management report.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#14213d;--mute:#5d6b82;--line:#e3e8ef;--a:#1f5fbf;--b:#e08a1e;--g:#1f9d6b;--r:#c8453b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1624;--card:#18223a;--ink:#e8edf6;--mute:#9aa8c0;--line:#2a3652;--a:#5b9bff;--b:#f0a447;--g:#3fc592;--r:#ef7a70;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1624;--card:#18223a;--ink:#e8edf6;--mute:#9aa8c0;--line:#2a3652;--a:#5b9bff;--b:#f0a447;--g:#3fc592;--r:#ef7a70;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-end;margin-bottom:24px}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:-.3px}
+header p{margin:0;color:var(--mute)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filters span{color:var(--mute);font-size:13px;margin-right:4px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px}
+.chip.on{background:var(--a);border-color:var(--a);color:#fff}
+.chip:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.reset{background:none;border:none;color:var(--a);cursor:pointer;font:inherit;font-size:13px;text-decoration:underline}
+h2{font-size:19px;margin:40px 0 14px}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.kpi .l{color:var(--mute);font-size:13px}
+.kpi .v{font-size:27px;font-weight:600;margin-top:4px;letter-spacing:-.5px}
+.kpi .s{color:var(--mute);font-size:12px;margin-top:2px}
+.sum{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.sum .card{border-left:4px solid var(--a)}
+.two{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+@media (max-width:480px){.two{grid-template-columns:1fr}}
+.card h3{margin:0 0 2px;font-size:16px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+.ch{position:relative;height:300px}
+.note{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.note b{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-top:6px}
+.tog{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:10px}
+.tog button{border:0;background:var(--card);color:var(--ink);padding:5px 12px;cursor:pointer;font:inherit;font-size:12px}
+.tog button.on{background:var(--a);color:#fff}
+.big{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:16px}
+.take{margin:0;padding-left:20px}.take li{margin:8px 0}
+.foot{margin-top:30px;color:var(--mute);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><h1>BlueMart Retail Analytics</h1>
+ <p>Executive view of sales, profit, products, stores, channels and inventory. <span id="period"></span></p></div>
+ <div class="filters" id="yf"><span>Year</span></div>
+</header>
+
+<div class="grid kpis" id="kpis"></div>
+
+<h2>Executive summary</h2>
+<div class="grid sum" id="sum"></div>
+
+<h2>Sales over time</h2>
+<div class="card"><h3>Monthly sales</h3><p class="sub">Changes with the year filter.</p><div class="ch"><canvas id="c_trend"></canvas></div>
+<div class="note"><b>Finding</b>Sales are highest in January and February and drop in September every year.<b>Business meaning</b>Sales follow a regular yearly pattern, so planning can follow it.</div></div>
+
+<h2>Product and sales view</h2>
+<div class="grid two">
+ <div class="card"><h3>Categories: sales vs profit</h3><p class="sub">Whole period, all 7 categories.</p><div class="ch"><canvas id="c_cat"></canvas></div>
+ <div class="note"><b>Finding</b>Electronics generated the highest sales and profit by a wide margin.<b>Business meaning</b>One category carries over half of the business.</div></div>
+ <div class="card"><h3>Top 10 subcategories</h3><div class="tog" id="tg"><button class="on" data-m="total_profit">Profit</button><button data-m="total_sales">Sales</button></div><div class="ch" style="height:262px"><canvas id="c_sub"></canvas></div>
+ <div class="note"><b>Finding</b>Batteries, Cables, Chargers and Mobile Accessories are the four most profitable subcategories.<b>Business meaning</b>All four belong to Electronics.</div></div>
+</div>
+
+<h2>Store and location view</h2>
+<div class="grid two">
+ <div class="card"><h3>Top 10 stores by sales</h3><p class="sub">Top 10 of 50 stores.</p><div class="ch"><canvas id="c_store"></canvas></div>
+ <div class="note"><b>Finding</b>The top 10 stores have very similar sales, from about 1.48M to 1.50M.<b>Business meaning</b>There is no single standout store among the leaders.</div></div>
+ <div class="card"><h3>Profit by city</h3><p class="sub">Share of total profit.</p><div class="ch"><canvas id="c_city"></canvas></div>
+ <div class="note"><b>Finding</b>Dubai earns the most profit, followed by Abu Dhabi and Sharjah.<b>Business meaning</b>Dubai is the main profit source.</div></div>
+</div>
+
+<h2>Sales channels</h2>
+<div class="card"><h3>Sales by channel</h3><p class="sub">Whole period.</p><div class="ch" style="height:260px"><canvas id="c_chan"></canvas></div>
+<div class="note"><b>Finding</b>Stores bring the most sales of any single channel. Website is second.<b>Business meaning</b>Website, MobileApp, Amazon.ae and Noon together bring more than stores.</div></div>
+
+<h2>High sales, low profit products</h2>
+<div class="card"><h3>8 products with above-median sales and below-median profit</h3><p class="sub">Profit margin is shown in the tooltip.</p><div class="ch" style="height:340px"><canvas id="c_hslp"></canvas></div>
+<div class="note"><b>Finding</b>Grocery_Rice_1121 has sales of 252K but profit of only 36K, the lowest margin of the eight.<b>Business meaning</b>These products sell well but add less profit. Pricing or cost may need a look.</div></div>
+
+<h2>Inventory view</h2>
+<div class="grid big">
+ <div class="card kpi"><div class="l">Store-product stock records</div><div class="v">8,735</div><div class="s">Snapshot: 31 Oct 2025</div></div>
+ <div class="card kpi"><div class="l">Below reorder point</div><div class="v" style="color:var(--g)">0</div><div class="s">No record is below its reorder point</div></div>
+ <div class="card kpi"><div class="l">High sales, low stock flags</div><div class="v" style="color:var(--b)">4,327</div><div class="s">Records for higher-selling products</div></div>
+</div>
+<div class="card"><div class="note" style="border:0;margin:0;padding:0"><b>Finding</b>No product is below its reorder point. Separately, 4,327 store-product records belong to higher-selling products with stock below the median of units sold.<b>Business meaning</b>Reorder levels are being met today. The flagged records are the ones to watch for stockouts.</div></div>
+
+<h2>Management takeaways</h2>
+<div class="card"><ol class="take">
+<li>Electronics is the core of the business: more than half of sales and profit.</li>
+<li>Sales follow a yearly pattern: strong in January and February, weak in September.</li>
+<li>Dubai is the largest profit city.</li>
+<li>Online and marketplace channels together bring more sales than stores.</li>
+<li>Eight popular products earn lower profit than their sales suggest, led by Grocery_Rice_1121.</li>
+<li>No stock is below reorder point, but 4,327 records for higher-selling products should be watched.</li>
+</ol></div>
+<p class="foot">Sales data: Jan 2021 to Oct 2025 (2025 is a partial year). Inventory snapshot: 31 Oct 2025. Profit = sales minus quantity × cost price.</p>
+</div>
+
+<script>
+const M={"2021-01":1980260.06,"2021-02":1985618.84,"2021-03":830610.94,"2021-04":1205290.58,"2021-05":1714872.08,"2021-06":1102448.76,"2021-07":1593500.17,"2021-08":1534914.44,"2021-09":743017.49,"2021-10":746654.89,"2021-11":880963.22,"2021-12":1010790.03,"2022-01":1975515.34,"2022-02":1670850.70,"2022-03":744344.15,"2022-04":1496533.15,"2022-05":1272515.50,"2022-06":1047882.41,"2022-07":1551056.51,"2022-08":1597754.29,"2022-09":762628.04,"2022-10":832061.60,"2022-11":802755.82,"2022-12":1147061.74,"2023-01":2014695.08,"2023-02":1655498.63,"2023-03":995092.53,"2023-04":1396463.52,"2023-05":1114112.14,"2023-06":1124356.88,"2023-07":1401382.51,"2023-08":1452965.16,"2023-09":722727.15,"2023-10":804104.01,"2023-11":794452.48,"2023-12":1099200.26,"2024-01":2189798.22,"2024-02":1812283.81,"2024-03":1330568.12,"2024-04":1200399.59,"2024-05":1127492.38,"2024-06":1176729.44,"2024-07":1571128.50,"2024-08":1553422.98,"2024-09":755062.64,"2024-10":802670.08,"2024-11":807959.95,"2024-12":1013185.51,"2025-01":2021715.49,"2025-02":1744411.75,"2025-03":1583157.94,"2025-04":743263.66,"2025-05":1137610.56,"2025-06":1210872.99,"2025-07":1526375.88,"2025-08":1574254.85,"2025-09":751052.06,"2025-10":771415.49};
+const CAT={"Electronics":[40790950.89,11848265.14],"Household":[8190735.92,2360418.07],"Personal Care":[8181799.29,2115959.34],"Grocery":[5564702.41,1661022.56],"Snacks":[4321275.25,1299444.11],"Dairy":[4238161.64,1237884.73],"Beverages":[1922157.59,574416.61]};
+const SUB={"Batteries":[12530863.56,3961439.04],"Cables":[11490862.59,3393750.71],"Chargers":[9227916.96,2311019.26],"Mobile Accessories":[7541307.78,2182056.13],"Cleaning Supplies":[3138214.56,898445.37],"Paper Products":[2745043.37,743314.52],"Toothpaste":[2403497.14,655592.68],"Skincare":[2424275.35,551642.10],"Canned Goods":[1375868.80,449469.99],"Detergent":[1330233.96,427244.32]};
+const STORE={"Store 41":1500094.91,"Store 11":1495245.74,"Store 49":1494703.15,"Store 44":1493356.50,"Store 04":1492536.75,"Store 37":1489346.54,"Store 35":1486546.13,"Store 08":1486405.93,"Store 17":1484028.19,"Store 19":1481028.59};
+const CITY={"Dubai":11827563.99,"Abu Dhabi":5911681.74,"Sharjah":3358164.83};
+const CHAN={"Store":30227603.54,"Website":20299836.60,"MobileApp":13097435.70,"Amazon.ae":6470717.92,"Noon":3114189.23};
+const HS={"Dairy_Cream_1015":[216990.20,53024.38],"Grocery_Canned Goods_1029":[221385.97,53295.53],"Grocery_Pasta_1196":[240533.99,56561.85],"Grocery_Rice_1121":[252178.55,36236.60],"Grocery_Spices_1128":[210567.09,53687.09],"Household_Cleaning Supplies_1128":[0,0]};
+delete HS["Household_Cleaning Supplies_1128"];
+HS["Household_Cleaning Supplies_1179"]=[225473.13,59049.43];HS["Household_Paper Products_1028"]=[321556.41,58348.01];HS["Personal Care_Soap_1156"]=[279936.17,53765.73];
+const ROWS=641798; // transactions after removing 45 duplicates
+const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+const tSales=sum(CHAN), tProfit=Object.values(CAT).reduce((a,b)=>a+b[1],0);
+const f=n=>n>=1e6?(n/1e6).toFixed(2)+"M":n>=1e3?(n/1e3).toFixed(0)+"K":n.toFixed(0);
+const fs=n=>Math.round(n).toLocaleString("en-US");
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+let year="All",metric="total_profit";
+const cs=getComputedStyle(document.documentElement);
+const col=v=>cs.getPropertyValue(v).trim();
+const mute=()=>col("--mute"),line=()=>col("--line");
+const C={};
+Chart.defaults.font.family='"Segoe UI",system-ui,sans-serif';
+function mk(id,cfg){if(C[id])C[id].destroy();Chart.defaults.color=mute();C[id]=new Chart(document.getElementById(id),cfg)}
+const opt=(extra={})=>Object.assign({responsive:true,maintainAspectRatio:false,scales:{x:{grid:{display:false}},y:{grid:{color:line()},ticks:{callback:v=>f(v)}}}},extra);
+const tip=(fn)=>({plugins:{tooltip:{callbacks:{label:fn}}}});
+
+function kpis(){
+ const keys=Object.keys(M).filter(k=>year==="All"||k.startsWith(year));
+ const s=keys.reduce((a,k)=>a+M[k],0);
+ const peak=keys.reduce((a,k)=>M[k]>M[a]?k:a,keys[0]);
+ const k=[["Total sales",f(s),year==="All"?"Jan 2021 – Oct 2025":year==="2025"?"Jan – Oct 2025":year],
+ ["Average monthly sales",f(s/keys.length),keys.length+" months"],
+ ["Best month",f(M[peak]),MON[+peak.slice(5)-1]+" "+peak.slice(0,4)]];
+ if(year==="All")k.push(["Total profit",f(tProfit),"Margin "+(tProfit/tSales*100).toFixed(1)+"%"],["Transactions",fs(ROWS),"Avg sales "+(tSales/ROWS).toFixed(2)+" · avg profit "+(tProfit/ROWS).toFixed(2)],["Stores · Products",'50 · 200',"7 categories · 3 cities"]);
+ document.getElementById("kpis").innerHTML=k.map(x=>`<div class="card kpi"><div class="l">${x[0]}</div><div class="v">${x[1]}</div><div class="s">${x[2]}</div></div>`).join("");
+}
+function trend(){
+ const keys=Object.keys(M).filter(k=>year==="All"||k.startsWith(year));
+ mk("c_trend",{type:"line",data:{labels:keys,datasets:[{label:"Sales",data:keys.map(k=>M[k]),borderColor:col("--a"),backgroundColor:col("--a"),tension:.25,pointRadius:keys.length>20?2:4}]},
+ options:opt(Object.assign({plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>"Sales: "+fs(c.parsed.y)}}}},{}))});
+}
+function cat(){
+ const l=Object.keys(CAT);
+ mk("c_cat",{type:"bar",data:{labels:l,datasets:[{label:"Sales",data:l.map(k=>CAT[k][0]),backgroundColor:col("--a")},{label:"Profit",data:l.map(k=>CAT[k][1]),backgroundColor:col("--b")}]},options:opt({plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+": "+fs(c.parsed.y)}}}})});
+}
+function sub(){
+ const l=Object.keys(SUB),i=metric==="total_sales"?0:1;
+ mk("c_sub",{type:"bar",data:{labels:l,datasets:[{label:i?"Profit":"Sales",data:l.map(k=>SUB[k][i]),backgroundColor:i?col("--g"):col("--a")}]},
+ options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+": "+fs(c.parsed.x)}}},scales:{x:{grid:{color:line()},ticks:{callback:v=>f(v)}},y:{grid:{display:false}}}}});
+}
+function static_(){
+ const sl=Object.keys(STORE);
+ mk("c_store",{type:"bar",data:{labels:sl,datasets:[{label:"Sales",data:sl.map(k=>STORE[k]),backgroundColor:col("--a")}]},options:opt({plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>"Sales: "+fs(c.parsed.y)}}},scales:{x:{grid:{display:false},ticks:{maxRotation:60}},y:{min:1400000,grid:{color:line()},ticks:{callback:v=>f(v)}}}})});
+ const cl=Object.keys(CITY);
+ mk("c_city",{type:"doughnut",data:{labels:cl,datasets:[{data:cl.map(k=>CITY[k]),backgroundColor:[col("--a"),col("--b"),col("--g")],borderColor:col("--card")}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom"},tooltip:{callbacks:{label:c=>c.label+": "+fs(c.parsed)+" ("+(c.parsed/tProfit*100).toFixed(1)+"%)"}}}}});
+ const ch=Object.keys(CHAN);
+ mk("c_chan",{type:"bar",data:{labels:ch,datasets:[{label:"Sales",data:ch.map(k=>CHAN[k]),backgroundColor:col("--a")}]},options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fs(c.parsed.x)+" ("+(c.parsed.x/tSales*100).toFixed(1)+"% of sales)"}}},scales:{x:{grid:{color:line()},ticks:{callback:v=>f(v)}},y:{grid:{display:false}}}}});
+ const hl=Object.keys(HS).sort((a,b)=>HS[b][0]-HS[a][0]);
+ mk("c_hslp",{type:"bar",data:{labels:hl,datasets:[{label:"Sales",data:hl.map(k=>HS[k][0]),backgroundColor:col("--a")},{label:"Profit",data:hl.map(k=>HS[k][1]),backgroundColor:col("--b")}]},
+ options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+": "+fs(c.parsed.x),afterBody:i=>"Margin: "+(HS[i[0].label][1]/HS[i[0].label][0]*100).toFixed(1)+"%"}}},scales:{x:{grid:{color:line()},ticks:{callback:v=>f(v)}},y:{grid:{display:false}}}}});
+}
+function draw(){kpis();trend();cat();sub();static_()}
+
+// summary
+const el=(CAT.Electronics[0]/tSales*100).toFixed(0), dub=(CITY.Dubai/tProfit*100).toFixed(0), onl=((tSales-CHAN.Store)/tSales*100).toFixed(0);
+document.getElementById("sum").innerHTML=[
+ `Total sales are ${f(tSales)} with ${f(tProfit)} profit, a margin of ${(tProfit/tSales*100).toFixed(1)}%.`,
+ `Electronics brings ${el}% of sales and the highest profit of all categories.`,
+ `Dubai earns ${dub}% of total profit. Abu Dhabi and Sharjah follow.`,
+ `Stores are the largest single channel. Online and marketplace channels together bring ${onl}% of sales.`,
+ `Eight products have high sales but low profit. Grocery_Rice_1121 has the lowest margin.`,
+ `No stock is below its reorder point as of 31 Oct 2025.`
+].map(t=>`<div class="card">${t}</div>`).join("");
+document.getElementById("period").textContent="Reporting period: Jan 2021 to Oct 2025.";
+
+// filters
+const yf=document.getElementById("yf");
+["All","2021","2022","2023","2024","2025"].forEach(y=>{const b=document.createElement("button");b.className="chip"+(y==="All"?" on":"");b.textContent=y;b.onclick=()=>{year=y;[...yf.querySelectorAll(".chip")].forEach(x=>x.classList.toggle("on",x.textContent===y));kpis();trend()};yf.appendChild(b)});
+const rs=document.createElement("button");rs.className="reset";rs.textContent="Reset filters";rs.onclick=()=>{year="All";metric="total_profit";[...yf.querySelectorAll(".chip")].forEach(x=>x.classList.toggle("on",x.textContent==="All"));document.querySelectorAll("#tg button").forEach(x=>x.classList.toggle("on",x.dataset.m===metric));draw()};yf.appendChild(rs);
+document.querySelectorAll("#tg button").forEach(b=>b.onclick=()=>{metric=b.dataset.m;document.querySelectorAll("#tg button").forEach(x=>x.classList.toggle("on",x===b));sub()});
+draw();
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>setTimeout(draw,50));
+</script>
+</body>
+</html>
