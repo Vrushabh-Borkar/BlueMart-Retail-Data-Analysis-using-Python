@@ -1,0 +1,51 @@
+store_id,store_name,city,store_type,sku_id
+9,BlueMart Store 09,Abu Dhabi,Mall,1048
+10,BlueMart Store 10,Abu Dhabi,Mall,1095
+11,BlueMart Store 11,Dubai,Mall,1160
+12,BlueMart Store 12,Sharjah,Mall,1083
+13,BlueMart Store 13,Sharjah,Community,1036
+14,BlueMart Store 14,Dubai,Mall,1049
+15,BlueMart Store 15,Dubai,Mall,1174
+16,BlueMart Store 16,Dubai,High Street,1200
+17,BlueMart Store 17,Dubai,Mall,1052
+18,BlueMart Store 18,Abu Dhabi,Community,1094
+19,BlueMart Store 19,Dubai,Mall,1035
+20,BlueMart Store 20,Dubai,Community,1104
+21,BlueMart Store 21,Abu Dhabi,High Street,1081
+22,BlueMart Store 22,Dubai,Mall,1180
+23,BlueMart Store 23,Dubai,Mall,1149
+24,BlueMart Store 24,Dubai,Community,1074
+25,BlueMart Store 25,Dubai,High Street,1067
+1,BlueMart Store 01,Dubai,Community,1195
+26,BlueMart Store 26,Abu Dhabi,High Street,1124
+27,BlueMart Store 27,Dubai,High Street,1146
+28,BlueMart Store 28,Abu Dhabi,Mall,1121
+29,BlueMart Store 29,Abu Dhabi,Mall,1117
+2,BlueMart Store 02,Sharjah,High Street,1093
+30,BlueMart Store 30,Dubai,Mall,1072
+31,BlueMart Store 31,Abu Dhabi,Community,1170
+32,BlueMart Store 32,Dubai,High Street,1135
+3,BlueMart Store 03,Abu Dhabi,Community,1164
+33,BlueMart Store 33,Dubai,Mall,1193
+34,BlueMart Store 34,Sharjah,Mall,1036
+35,BlueMart Store 35,Sharjah,Mall,1007
+36,BlueMart Store 36,Sharjah,Mall,1180
+4,BlueMart Store 04,Abu Dhabi,Community,1089
+37,BlueMart Store 37,Dubai,High Street,1078
+38,BlueMart Store 38,Dubai,High Street,1088
+39,BlueMart Store 39,Abu Dhabi,Community,1125
+5,BlueMart Store 05,Dubai,High Street,1199
+40,BlueMart Store 40,Dubai,High Street,1096
+41,BlueMart Store 41,Dubai,Mall,1009
+42,BlueMart Store 42,Dubai,High Street,1084
+6,BlueMart Store 06,Dubai,Community,1046
+43,BlueMart Store 43,Dubai,High Street,1023
+44,BlueMart Store 44,Sharjah,High Street,1105
+45,BlueMart Store 45,Dubai,High Street,1132
+46,BlueMart Store 46,Abu Dhabi,High Street,1055
+7,BlueMart Store 07,Dubai,Mall,1177
+47,BlueMart Store 47,Dubai,High Street,1164
+48,BlueMart Store 48,Abu Dhabi,High Street,1107
+49,BlueMart Store 49,Abu Dhabi,Mall,1063
+8,BlueMart Store 08,Sharjah,Mall,1098
+50,BlueMart Store 50,Dubai,Mall,1062
