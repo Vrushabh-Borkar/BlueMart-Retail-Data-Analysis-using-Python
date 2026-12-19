@@ -201,6 +201,8 @@ plt.ylabel('Total Sales')
 plt.xticks(rotation=90)
 plt.show()
 ```
+![Monthly Sales Trend](Images/monthly_sales_trend.png)
+
 
 **Finding**
 - Sales are highest in January and February, and drop in September every year.
@@ -235,6 +237,7 @@ plt.legend()
 plt.tight_layout()
 plt.show()
 ```
+![Category Sales vs Profit](Images/category_sales_vs_profit.png)
 
 **Result**
 
@@ -275,6 +278,7 @@ plt.ylabel('Total Profit')
 plt.title('Top 10 Most Profitable Products')
 plt.show()
 ```
+![Channel Wise Sales](Images/channel_sales.png)
 
 **Result (top 4 subcategories)**
 
